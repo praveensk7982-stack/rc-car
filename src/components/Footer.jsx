@@ -31,9 +31,9 @@ const Footer = ({ setCurrentPage, setActiveCategory }) => {
             <ul className="space-y-2.5">
               <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'drift')} className="hover:text-neon-cyan transition-colors">Pro Drifters</a></li>
               <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'crawler')} className="hover:text-neon-cyan transition-colors">Mini Crawlers</a></li>
-              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'basher')} className="hover:text-neon-cyan transition-colors">Monster Bashers</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'basher')} className="hover:text-neon-cyan transition-colors">Offers</a></li>
               <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'nitro')} className="hover:text-neon-cyan transition-colors">Nitro Gas Engines</a></li>
-              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'upgrades')} className="hover:text-neon-cyan transition-colors">Parts & Upgrades</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'upgrades')} className="hover:text-neon-cyan transition-colors">Car Parts</a></li>
             </ul>
           </div>
 
@@ -44,7 +44,7 @@ const Footer = ({ setCurrentPage, setActiveCategory }) => {
               <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Contact Support</a></li>
               <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Track Your Order</a></li>
               <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Warranty & Repairs</a></li>
-              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'upgrades')} className="hover:text-neon-cyan transition-colors">Parts Finder Directory</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'upgrades')} className="hover:text-neon-cyan transition-colors">Car Parts Finder Directory</a></li>
               <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Shipping & Returns</a></li>
             </ul>
           </div>

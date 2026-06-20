@@ -59,6 +59,7 @@ function App() {
         <Navbar 
           searchQuery={searchQuery} 
           setSearchQuery={setSearchQuery} 
+          activeCategory={activeCategory}
           setActiveCategory={setActiveCategory}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
@@ -69,11 +70,13 @@ function App() {
           {renderPage()}
         </main>
         
-        {/* Footer */}
-        <Footer 
-          setCurrentPage={setCurrentPage} 
-          setActiveCategory={setActiveCategory} 
-        />
+        {/* Footer (Hidden on Home Page for full-screen immersion) */}
+        {currentPage !== 'home' && (
+          <Footer 
+            setCurrentPage={setCurrentPage} 
+            setActiveCategory={setActiveCategory} 
+          />
+        )}
 
         {/* Global Cart Slide Drawer */}
         <CartDrawer setCurrentPage={setCurrentPage} />

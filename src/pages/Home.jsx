@@ -1,300 +1,228 @@
-import React from 'react';
-import { PRODUCTS, CATEGORIES } from '../data/mockData';
-import { ArrowRight, Sparkles, Star, Zap, Flame, Compass, Shield } from 'lucide-react';
-import OfferBanner from '../components/OfferBanner';
-import Reviews from '../components/Reviews';
-import Brands from '../components/Brands';
-import Newsletter from '../components/Newsletter';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Zap, Flame, ShieldAlert } from 'lucide-react';
 
 const Home = ({ setCurrentPage, setActiveCategory }) => {
-  // Filter for featured categories (Drift, Crawler, Basher, Upgrades)
-  const featuredCategories = CATEGORIES.filter(
-    (cat) => ['drift', 'crawler', 'basher', 'upgrades'].includes(cat.id)
-  );
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [particles, setParticles] = useState([]);
 
-  // Get only featured products
-  const featuredProducts = PRODUCTS.filter((product) => product.featured);
+  // Handle mouse move to calculate parallax offsets
+  const handleMouseMove = (e) => {
+    const { clientWidth, clientHeight } = e.currentTarget;
+    const x = (e.clientX / clientWidth - 0.5) * 24; // Parallax offset [-12, 12] px
+    const y = (e.clientY / clientHeight - 0.5) * 24; // Parallax offset [-12, 12] px
+    setMousePos({ x, y });
+  };
 
-  // Trending cars: we take a subset of products (e.g. p1, p2, p3, p4, p6) to show as image cards
-  const trendingCars = PRODUCTS.slice(0, 5);
+  // Reset offset when mouse leaves container
+  const handleMouseLeave = () => {
+    setMousePos({ x: 0, y: 0 });
+  };
 
-  const handleCategoryClick = (catId) => {
-    setActiveCategory(catId);
-    setCurrentPage('collection');
+  // Initialize randomized particles for the ember system
+  useEffect(() => {
+    const generatedParticles = Array.from({ length: 35 }).map((_, i) => {
+      const size = Math.random() * 4 + 2; // 2px to 6px
+      const color = Math.random() > 0.5 ? '#FF5E00' : '#00E5FF'; // Orange (#FF5E00) or Blue (#00E5FF)
+      const left = Math.random() * 100; // 0% to 100%
+      const duration = Math.random() * 8 + 6; // 6s to 14s
+      const delay = Math.random() * -12; // negative delay to spawn immediately
+      const drift = Math.random() * 80 - 40; // horizontal drift offset
+      return { id: i, size, color, left, duration, delay, drift };
+    });
+    setParticles(generatedParticles);
+  }, []);
+
+  const handleExploreClick = () => {
+    if (setActiveCategory) setActiveCategory('all');
+    if (setCurrentPage) setCurrentPage('collection');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="animate-fade-in text-left">
-      {/* 1. Hero Banner Section */}
-      <section className="relative carbon-pattern py-20 md:py-32 px-6 md:px-16 overflow-hidden min-h-[85vh] flex items-center border-b border-carbon-800">
-        {/* Neon Blur Orbs */}
-        <div className="absolute top-1/4 left-1/4 w-[350px] h-[350px] bg-gradient-to-tr from-nitro-orange to-nitro-yellow opacity-10 rounded-full blur-[80px] animate-float"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] bg-neon-cyan opacity-10 rounded-full blur-[60px] animate-float-delayed"></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-carbon-950 via-carbon-950/80 to-transparent z-0"></div>
+    <div 
+      className="relative w-full h-[100vh] overflow-hidden bg-carbon-950 flex flex-col justify-center items-center text-center px-6 select-none cursor-default"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* CSS STYLES FOR ZOOM, EMBER SYSTEM & SMOKE DRIFT */}
+      <style>{`
+        @keyframes bg-slow-zoom {
+          0% { transform: scale(1.05); }
+          50% { transform: scale(1.12); }
+          100% { transform: scale(1.05); }
+        }
 
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-          {/* Hero Left: Text & Call to Action */}
-          <div className="lg:col-span-7 flex flex-col space-y-6">
-            <div className="flex">
-              <span className="bg-carbon-800 border-l-2 border-neon-cyan text-white font-extrabold tracking-widest text-xs px-3.5 py-1.5 rounded-r-md uppercase flex items-center gap-1.5 shadow-md">
-                <span className="w-2 h-2 rounded-full bg-neon-cyan animate-ping"></span>
-                NEW ARRIVAL 2026
-              </span>
-            </div>
-            
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black text-white tracking-tight leading-[1.05]">
-              DOMINATE THE <br />
-              <span className="bg-gradient-to-r from-neon-green via-neon-cyan to-neon-blue bg-clip-text text-transparent">
-                OFF-ROAD FLEET
-              </span>
-            </h1>
+        @keyframes smoke-slow-1 {
+          0% { transform: translate(-10%, -10%) scale(1) rotate(0deg); opacity: 0.15; }
+          50% { transform: translate(15%, 10%) scale(1.4) rotate(180deg); opacity: 0.35; }
+          100% { transform: translate(-10%, -10%) scale(1) rotate(360deg); opacity: 0.15; }
+        }
 
-            <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-xl">
-              Experience the pinnacle of speed and endurance. Equipped with brushless motor systems, waterproof speed controls, and heavy-duty chassis designs to conquer any terrain.
-            </p>
+        @keyframes smoke-slow-2 {
+          0% { transform: translate(15%, 15%) scale(1.3) rotate(360deg); opacity: 0.2; }
+          50% { transform: translate(-15%, -10%) scale(0.95) rotate(180deg); opacity: 0.4; }
+          100% { transform: translate(15%, 15%) scale(1.3) rotate(0deg); opacity: 0.2; }
+        }
 
-            {/* Micro spec badges for hero banner */}
-            <div className="grid grid-cols-3 gap-4 max-w-md pt-2">
-              <div className="bg-carbon-800/60 border border-carbon-700/50 p-3 rounded-xl">
-                <Zap className="w-4 h-4 text-neon-cyan mb-1" />
-                <span className="text-[10px] text-slate-400 block font-bold">TOP SPEED</span>
-                <span className="text-sm font-black text-white">70+ MPH</span>
-              </div>
-              <div className="bg-carbon-800/60 border border-carbon-700/50 p-3 rounded-xl">
-                <Flame className="w-4 h-4 text-nitro-orange mb-1" />
-                <span className="text-[10px] text-slate-400 block font-bold">POWER</span>
-                <span className="text-sm font-black text-white">6S LiPo</span>
-              </div>
-              <div className="bg-carbon-800/60 border border-carbon-700/50 p-3 rounded-xl">
-                <Compass className="w-4 h-4 text-neon-green mb-1" />
-                <span className="text-[10px] text-slate-400 block font-bold">SYSTEM</span>
-                <span className="text-sm font-black text-white">4WD Drive</span>
-              </div>
-            </div>
+        @keyframes float-ember-up {
+          0% { transform: translateY(10vh) translateX(0) scale(1); opacity: 0; }
+          10% { opacity: 0.8; }
+          90% { opacity: 0.8; }
+          100% { transform: translateY(-110vh) translateX(var(--drift-offset, 40px)) scale(0.3); opacity: 0; }
+        }
 
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <button
-                onClick={() => handleCategoryClick('all')}
-                className="px-8 py-4 bg-gradient-to-r from-neon-green to-neon-cyan text-carbon-950 font-black rounded-xl shadow-lg hover:shadow-neon-cyan/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 group"
-              >
-                Shop Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
-              
-              <button
-                onClick={() => handleCategoryClick('upgrades')}
-                className="px-6 py-4 bg-carbon-800 hover:bg-carbon-700 border border-carbon-700 text-white font-bold rounded-xl transition-all hover:scale-105"
-              >
-                Explore Parts
-              </button>
-            </div>
+        .animate-slow-zoom {
+          animation: bg-slow-zoom 25s infinite ease-in-out;
+        }
+
+        .animate-smoke-1 {
+          animation: smoke-slow-1 30s infinite ease-in-out;
+        }
+
+        .animate-smoke-2 {
+          animation: smoke-slow-2 24s infinite ease-in-out;
+        }
+
+        .animate-ember-up {
+          animation: float-ember-up var(--ember-duration) infinite linear;
+          animation-delay: var(--ember-delay);
+        }
+
+        .neon-shadow-orange {
+          text-shadow: 0 0 10px rgba(255, 94, 0, 0.4), 0 0 30px rgba(255, 94, 0, 0.2);
+        }
+
+        .neon-shadow-blue {
+          text-shadow: 0 0 10px rgba(0, 229, 255, 0.5), 0 0 30px rgba(0, 229, 255, 0.25);
+        }
+
+        .neon-border-glow-button {
+          box-shadow: 0 0 15px rgba(255, 94, 0, 0.2), inset 0 0 10px rgba(255, 94, 0, 0.2);
+          border-color: rgba(255, 94, 0, 0.4);
+        }
+
+        .neon-border-glow-button:hover {
+          box-shadow: 0 0 25px rgba(0, 229, 255, 0.5), inset 0 0 15px rgba(0, 229, 255, 0.3);
+          border-color: rgba(0, 229, 255, 0.7);
+        }
+      `}</style>
+
+      {/* BACKGROUND IMAGE LAYER (Slow Zoom & Mouse Parallax) */}
+      <div 
+        className="absolute inset-0 z-0 pointer-events-none animate-slow-zoom"
+        style={{
+          transform: `scale(1.08) translate(${mousePos.x}px, ${mousePos.y}px)`,
+          transition: 'transform 0.3s cubic-bezier(0.1, 0.8, 0.2, 1)',
+        }}
+      >
+        <img
+          src="/king_of_power.png"
+          alt="Off-road RC Buggy"
+          className="w-full h-full object-cover filter brightness-[0.4] saturate-[0.8]"
+        />
+        {/* Dark Vignette Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/45 to-carbon-950/80"></div>
+        <div className="absolute inset-0 bg-radial-gradient(at center, transparent 30%, rgba(5, 7, 11, 0.8) 80%)"></div>
+      </div>
+
+      {/* ATMOSPHERIC SMOKE LAYERS (Smooth Drift & Blur) */}
+      <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
+        {/* Neon Orange Smoke Clouds */}
+        <div 
+          className="absolute -top-1/4 -left-1/4 w-[70vw] h-[70vw] rounded-full bg-nitro-orange/5 filter blur-[120px] animate-smoke-1"
+          style={{ mixBlendMode: 'screen' }}
+        ></div>
+        
+        {/* Neon Blue Smoke Clouds */}
+        <div 
+          className="absolute -bottom-1/4 -right-1/4 w-[85vw] h-[85vw] rounded-full bg-neon-cyan/5 filter blur-[140px] animate-smoke-2"
+          style={{ mixBlendMode: 'screen' }}
+        ></div>
+      </div>
+
+      {/* FLOATING PARTICLES LAYER (Orange & Blue Ember System) */}
+      <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
+        {particles.map((p) => (
+          <span
+            key={p.id}
+            className="absolute bottom-0 rounded-full animate-ember-up"
+            style={{
+              left: `${p.left}%`,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+              backgroundColor: p.color,
+              boxShadow: `0 0 8px ${p.color}, 0 0 16px ${p.color}`,
+              '--ember-duration': `${p.duration}s`,
+              '--ember-delay': `${p.delay}s`,
+              '--drift-offset': `${p.drift}px`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* IMMERSIVE FOREGROUND CONTENT LAYER (Counter-Parallax Offset) */}
+      <div 
+        className="relative z-30 max-w-4xl mx-auto flex flex-col items-center space-y-8 select-text"
+        style={{
+          transform: `translate(${-mousePos.x * 0.4}px, ${-mousePos.y * 0.4}px)`,
+          transition: 'transform 0.3s cubic-bezier(0.1, 0.8, 0.2, 1)',
+        }}
+      >
+        {/* Neon Accent Tagline */}
+        <div className="flex">
+          <span className="bg-carbon-900/90 backdrop-blur-md border border-nitro-orange/30 text-white font-extrabold tracking-[0.2em] text-[10px] md:text-xs px-5 py-2.5 rounded-full uppercase flex items-center gap-2 shadow-2xl">
+            <span className="w-2 h-2 rounded-full bg-nitro-orange animate-ping"></span>
+            <span className="text-nitro-orange">AGILE</span> & THE FURIOUS
+          </span>
+        </div>
+
+        {/* Large Cinematic Title */}
+        <h1 className="text-5xl sm:text-7xl lg:text-9xl font-black text-white tracking-tighter leading-[0.9] flex flex-col uppercase">
+          <span className="text-slate-200 text-3xl sm:text-5xl font-black tracking-widest block mb-2 neon-shadow-blue">
+            KING OF
+          </span>
+          <span className="bg-gradient-to-r from-nitro-orange via-nitro-orange to-nitro-yellow bg-clip-text text-transparent font-black neon-shadow-orange">
+            POWER
+          </span>
+          <span className="text-neon-cyan text-4xl sm:text-6xl font-black tracking-[0.1em] mt-2 block neon-shadow-blue">
+            RC BUGGIES
+          </span>
+        </h1>
+
+        {/* Cinematic Description */}
+        <p className="text-slate-300 text-sm md:text-lg leading-relaxed max-w-2xl text-center mx-auto tracking-wide backdrop-blur-[2px] py-1 px-4 rounded-lg bg-carbon-950/20">
+          Command the ultimate 4WD crawler engine built for maximum jumps and heavy terrain. Parallax precision meets real exhaust aesthetics in a dark, neon-fueled racing design.
+        </p>
+
+        {/* Micro Specification Indicators */}
+        <div className="flex gap-6 justify-center text-[10px] sm:text-xs font-extrabold text-slate-400">
+          <div className="flex items-center gap-1">
+            <Zap className="w-4 h-4 text-neon-cyan" /> <span>60+ MPH SPEED</span>
           </div>
-
-          {/* Hero Right: Large Car Image Display */}
-          <div className="lg:col-span-5 relative flex justify-center items-center">
-            {/* Outer Glow */}
-            <div className="absolute w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] bg-gradient-to-tr from-neon-cyan to-neon-blue opacity-10 rounded-full blur-[70px] animate-pulse"></div>
-            
-            <div className="relative group w-full max-w-md hover:scale-[1.02] transition-transform duration-500">
-              <div className="glass-panel p-4 rounded-3xl relative overflow-hidden flex justify-center items-center bg-carbon-800/40 border border-carbon-700/50 shadow-2xl">
-                {/* Large Car Image */}
-                <img
-                  src="https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=800&q=80"
-                  alt="ARRMA Kraton Speed Buggy"
-                  className="w-full h-[250px] sm:h-[350px] object-cover rounded-2xl filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)] transition-all duration-750"
-                />
-                
-                {/* Visual Label */}
-                <div className="absolute bottom-6 left-6 right-6 flex justify-between items-center glass-panel-light p-3 rounded-xl text-xs font-bold text-white border border-white/10">
-                  <span>ARRMA Kraton 6S BLX</span>
-                  <span className="text-neon-cyan uppercase tracking-wider">⚡ Ready-to-Run</span>
-                </div>
-              </div>
-            </div>
+          <div className="flex items-center gap-1">
+            <Flame className="w-4 h-4 text-nitro-orange" /> <span>4WD HEAVY DRIVE</span>
           </div>
         </div>
-      </section>
 
-      {/* 2. Display Only Featured RC Car Images Gallery */}
-      <section className="py-20 px-6 md:px-12 bg-carbon-950 border-b border-carbon-800">
-        <div className="max-w-7xl mx-auto text-center space-y-3 mb-12">
-          <span className="text-xs text-neon-green font-extrabold uppercase tracking-widest block">Premium Showcase</span>
-          <h2 className="text-3xl md:text-5xl font-black text-white">
-            Featured <span className="bg-gradient-to-r from-neon-green to-neon-cyan bg-clip-text text-transparent">Power Builds</span>
-          </h2>
-          <p className="text-slate-400 max-w-xl mx-auto text-sm md:text-base">
-            Take a look at our professional-grade featured models. Designed for high performance, maximum speed, and off-road stability.
-          </p>
+        {/* Large Explore Button */}
+        <div className="pt-4">
+          <button
+            onClick={handleExploreClick}
+            className="neon-border-glow-button px-10 py-5 bg-carbon-900/80 backdrop-blur-md border border-t-2 text-white hover:text-carbon-950 hover:bg-gradient-to-r hover:from-neon-cyan hover:to-neon-blue font-black rounded-2xl text-base md:text-lg uppercase tracking-wider transition-all duration-300 transform active:scale-95 flex items-center gap-3 cursor-pointer group shadow-2xl"
+          >
+            Explore Collection 
+            <ArrowRight className="w-5 h-5 text-nitro-orange group-hover:text-carbon-950 group-hover:translate-x-1.5 transition-all duration-300" />
+          </button>
         </div>
+      </div>
 
-        {/* Gallery Grid */}
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featuredProducts.map((product) => (
-            <div 
-              key={product.id}
-              className="glowing-card group rounded-3xl overflow-hidden bg-carbon-900 border border-carbon-800 hover:border-neon-cyan/50 hover:neon-glow-cyan transition-all duration-500 shadow-xl"
-            >
-              <div className="relative aspect-video overflow-hidden">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/20 to-transparent"></div>
-                
-                {/* Overlay details */}
-                <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
-                  <div className="text-left">
-                    <span className="text-[10px] text-neon-cyan font-black uppercase tracking-wider bg-carbon-950/80 px-2 py-0.5 rounded border border-carbon-700/60 block w-max mb-1">
-                      {product.scale}
-                    </span>
-                    <h3 className="text-lg font-extrabold text-white group-hover:text-neon-cyan transition-colors">
-                      {product.name}
-                    </h3>
-                  </div>
-                  <span className="bg-carbon-900/90 border border-white/10 text-slate-300 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded">
-                    {product.speed}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Featured Categories: Drift Cars, Crawlers, Bashers, Upgrades */}
-      <section className="py-20 px-6 md:px-12 bg-carbon-900 border-b border-carbon-800">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div className="text-left space-y-2 max-w-xl">
-              <span className="text-xs text-neon-cyan font-extrabold uppercase tracking-widest block">Classifications</span>
-              <h2 className="text-3xl md:text-4xl font-black text-white leading-tight">
-                Featured Racing <span className="bg-gradient-to-r from-neon-cyan to-neon-blue bg-clip-text text-transparent">Categories</span>
-              </h2>
-              <p className="text-slate-400 text-sm md:text-base">
-                Explore specialized remote control builds designed for speed runs, offroad scaling, slide drift control, or custom hobbyist builds.
-              </p>
-            </div>
-            <div className="mt-4 md:mt-0">
-              <button
-                onClick={() => handleCategoryClick('all')}
-                className="text-sm font-bold text-neon-cyan hover:text-white transition-colors flex items-center gap-1 group"
-              >
-                View All Categories <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </div>
-          </div>
-
-          {/* Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredCategories.map((cat) => (
-              <div
-                key={cat.id}
-                onClick={() => handleCategoryClick(cat.id)}
-                className="group relative rounded-2xl overflow-hidden h-72 cursor-pointer transition-all duration-500 hover:scale-[1.03] shadow-lg flex flex-col justify-end p-5 border border-carbon-800 hover:border-neon-cyan hover:neon-glow-cyan"
-              >
-                {/* Background Image & Overlay */}
-                <div className="absolute inset-0 bg-carbon-950 z-0">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className="w-full h-full object-cover opacity-60 group-hover:opacity-40 group-hover:scale-110 transition-all duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/40 to-transparent"></div>
-                </div>
-
-                {/* Badge Overlay */}
-                <div className="absolute top-4 right-4 z-10">
-                  <span className="bg-carbon-900/90 backdrop-blur-md border border-white/10 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full">
-                    {cat.badge}
-                  </span>
-                </div>
-
-                {/* Content */}
-                <div className="relative z-10 space-y-2 text-left">
-                  <span className="text-[10px] text-neon-cyan font-bold tracking-widest uppercase">
-                    {cat.count}
-                  </span>
-                  <h3 className="text-xl font-extrabold text-white group-hover:text-neon-cyan transition-colors">
-                    {cat.name}
-                  </h3>
-                  <p className="text-slate-400 text-xs line-clamp-2 leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    {cat.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Trending Cars Section: Image Cards Only (No Prices) */}
-      <section className="py-20 px-6 md:px-12 bg-carbon-950 border-b border-carbon-800">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="text-center space-y-3 max-w-2xl mx-auto mb-12">
-            <span className="text-xs text-nitro-orange font-extrabold uppercase tracking-widest block">Trending Now</span>
-            <h2 className="text-3xl md:text-5xl font-black text-white">
-              Popular <span className="bg-gradient-to-r from-nitro-orange to-nitro-yellow bg-clip-text text-transparent">Releases</span>
-            </h2>
-            <p className="text-slate-400 text-sm md:text-base">
-              The hottest remote control models flying off the shelves. Explore our top trending street racers and monster trucks.
-            </p>
-          </div>
-
-          {/* Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-            {trendingCars.map((car) => (
-              <div
-                key={car.id}
-                onClick={() => handleCategoryClick(car.category)}
-                className="group cursor-pointer bg-carbon-900 border border-carbon-800 hover:border-carbon-700 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between shadow-md hover:shadow-xl relative"
-              >
-                {/* Image Grid Panel */}
-                <div className="relative aspect-square overflow-hidden bg-carbon-950 flex justify-center items-center">
-                  <img
-                    src={car.image}
-                    alt={car.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {/* Badges overlay */}
-                  {car.badge && (
-                    <div className="absolute top-3 left-3 z-10">
-                      <span className="bg-carbon-950/90 border border-neon-cyan/20 text-neon-cyan text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded">
-                        {car.badge}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Details (No Price / No Add to Cart) */}
-                <div className="p-4 text-left space-y-1">
-                  <div className="flex items-center justify-between text-[10px] text-slate-400 font-extrabold uppercase">
-                    <span>{car.scale}</span>
-                    <span className="flex items-center gap-0.5 text-amber-400">
-                      <Star className="w-3 h-3 fill-amber-400" />
-                      {car.rating}
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-extrabold text-white group-hover:text-neon-cyan transition-colors line-clamp-1">
-                    {car.name}
-                  </h3>
-                  <p className="text-[11px] text-slate-400 line-clamp-1">
-                    {car.drive} • {car.power.split(' ')[0]}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Global Homepage Sections */}
-      <OfferBanner />
-      <Reviews />
-      <Brands />
-      <Newsletter />
+      {/* Decorative Interactive Corner Accents */}
+      <div className="absolute top-8 left-8 hidden md:block text-slate-500 font-extrabold text-[9px] uppercase tracking-[0.25em] z-30">
+        SYSTEM DEPOT // <span className="text-neon-cyan">CONNECTED</span>
+      </div>
+      <div className="absolute bottom-8 right-8 hidden md:block text-slate-500 font-extrabold text-[9px] uppercase tracking-[0.25em] z-30">
+        MODEL SERIES // <span className="text-nitro-orange">KOP-2026</span>
+      </div>
     </div>
   );
 };

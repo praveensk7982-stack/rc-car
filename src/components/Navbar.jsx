@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { ShoppingCart, Heart, Search, Menu, X, User, ShieldCheck } from 'lucide-react';
 
-const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory, currentPage, setCurrentPage }) => {
+const Navbar = ({ searchQuery, setSearchQuery, activeCategory, setActiveCategory, currentPage, setCurrentPage }) => {
   const { setIsCartOpen, cartCount, wishlist } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -10,8 +10,8 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory, currentPage, s
     { name: 'Home', href: '#home', cat: 'all', page: 'home' },
     { name: 'Drift Kings', href: '#products', cat: 'drift', page: 'collection' },
     { name: 'Crawlers', href: '#products', cat: 'crawler', page: 'collection' },
-    { name: 'Bashers', href: '#products', cat: 'basher', page: 'collection' },
-    { name: 'Upgrades', href: '#products', cat: 'upgrades', page: 'collection' },
+    { name: 'Offers', href: '#products', cat: 'basher', page: 'collection' },
+    { name: 'Car Parts', href: '#products', cat: 'upgrades', page: 'collection' },
     { name: 'Contact', href: '#contact', cat: 'all', page: 'contact' }
   ];
 
@@ -91,7 +91,9 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory, currentPage, s
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-6 font-medium text-sm">
           {navLinks.map((link) => {
-            const isActive = currentPage === link.page;
+            const isActive = link.page === 'collection'
+              ? (currentPage === 'collection' && activeCategory === link.cat)
+              : (currentPage === link.page);
             return (
               <a
                 key={link.name}
@@ -184,21 +186,26 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory, currentPage, s
           </div>
 
           <div className="flex flex-col gap-3 font-semibold text-base py-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(link);
-                }}
-                className={`hover:text-neon-cyan py-2 border-b border-carbon-800 transition-colors ${
-                  currentPage === link.page ? 'text-neon-cyan font-bold' : 'text-slate-300'
-                }`}
-              >
-                {link.name}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = link.page === 'collection'
+                ? (currentPage === 'collection' && activeCategory === link.cat)
+                : (currentPage === link.page);
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link);
+                  }}
+                  className={`hover:text-neon-cyan py-2 border-b border-carbon-800 transition-colors ${
+                    isActive ? 'text-neon-cyan font-bold' : 'text-slate-300'
+                  }`}
+                >
+                  {link.name}
+                </a>
+              );
+            })}
           </div>
 
           <div className="flex items-center justify-between text-xs text-slate-400 border-t border-carbon-800 pt-4">

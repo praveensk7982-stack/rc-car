@@ -12,9 +12,9 @@ const Products = ({ searchQuery, activeCategory, setActiveCategory }) => {
     { id: 'all', name: 'All Gear' },
     { id: 'drift', name: 'Drift Kings' },
     { id: 'crawler', name: 'Crawlers' },
-    { id: 'basher', name: 'Bashers' },
+    { id: 'basher', name: 'Offers' },
     { id: 'nitro', name: 'Nitro Gas' },
-    { id: 'upgrades', name: 'Parts' }
+    { id: 'upgrades', name: 'Car Parts' }
   ];
 
   // Memoized product filtering based on active category AND search queries
