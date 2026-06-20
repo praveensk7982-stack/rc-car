@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { X, Trash2, ShoppingBag, CreditCard, Sparkles, CheckCircle } from 'lucide-react';
 
-const CartDrawer = () => {
+const CartDrawer = ({ setCurrentPage }) => {
   const {
     cartItems,
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
     removeFromCart,
-    clearCart,
     cartTotal,
     cartCount
   } = useCart();
@@ -18,7 +17,6 @@ const CartDrawer = () => {
   const [discountPercent, setDiscountPercent] = useState(0);
   const [appliedPromo, setAppliedPromo] = useState('');
   const [promoError, setPromoError] = useState('');
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
 
   if (!isCartOpen) return null;
@@ -39,26 +37,19 @@ const CartDrawer = () => {
       setPromoError('Invalid coupon code. Try NITRO20');
       setDiscountPercent(0);
       setAppliedPromo('');
+      setPromoCode('');
     }
   };
 
   const calculatedDiscount = (cartTotal * discountPercent) / 100;
   const finalTotal = cartTotal - calculatedDiscount;
 
-  const handleCheckout = () => {
-    setIsCheckingOut(true);
-    setTimeout(() => {
-      setIsCheckingOut(false);
-      setCheckoutSuccess(true);
-      setTimeout(() => {
-        clearCart();
-        setCheckoutSuccess(false);
-        setDiscountPercent(0);
-        setAppliedPromo('');
-        setPromoCode('');
-        setIsCartOpen(false);
-      }, 3000);
-    }, 2000); // Simulate transaction loading
+  const handleCheckoutClick = () => {
+    setIsCartOpen(false);
+    if (setCurrentPage) {
+      setCurrentPage('cart');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -98,55 +89,46 @@ const CartDrawer = () => {
               <div className="bg-carbon-950 p-4 rounded-2xl border border-carbon-800 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   {isFreeShipping ? (
-                    <span className="text-neon-green flex items-center gap-1">⚡ Free Shipping Qualified!</span>
+                    <span className="text-neon-green">Free shipping unlocked!</span>
                   ) : (
-                    <span className="text-slate-400">Add <strong className="text-white">${shippingLeft.toFixed(2)}</strong> for Free Shipping</span>
+                    <span className="text-slate-300">
+                      Add <span className="text-white">${shippingLeft.toFixed(2)}</span> for Free Shipping
+                    </span>
                   )}
-                  <span className="text-slate-500">{Math.round(progressPercent)}%</span>
+                  <span className="text-slate-400">{Math.round(progressPercent)}%</span>
                 </div>
                 <div className="w-full bg-carbon-800 h-2 rounded-full overflow-hidden">
-                  <div
+                  <div 
+                    className="bg-gradient-to-r from-neon-cyan to-neon-green h-full rounded-full transition-all duration-500"
                     style={{ width: `${progressPercent}%` }}
-                    className="h-full bg-gradient-to-r from-neon-green to-neon-cyan rounded-full transition-all duration-500"
                   ></div>
                 </div>
               </div>
             )}
 
-            {/* Success checkout panel */}
-            {checkoutSuccess ? (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-16">
-                <CheckCircle className="w-16 h-16 text-neon-green animate-bounce" />
-                <h3 className="text-2xl font-black text-white">Order Confirmed!</h3>
-                <p className="text-slate-400 text-sm max-w-xs leading-relaxed">
-                  Thank you for shopping at Nitro RC. Your engines are warming up and we're preparing your shipment.
-                </p>
-                <div className="text-[10px] text-slate-500 tracking-widest uppercase">Clearing cart in seconds...</div>
-              </div>
-            ) : cartItems.length > 0 ? (
-              // Items List
-              <div className="space-y-4 divide-y divide-carbon-800/50">
-                {cartItems.map((item, i) => (
-                  <div key={item.id} className={`flex gap-4 pt-4 first:pt-0`}>
+            {/* Cart items grid list */}
+            {cartItems.length > 0 ? (
+              <div className="space-y-4">
+                {cartItems.map((item) => (
+                  <div key={item.id} className="flex gap-4 p-3 bg-carbon-850 rounded-2xl border border-carbon-800/60 relative group">
+                    <button
+                      onClick={() => removeFromCart(item.id)}
+                      className="absolute top-2 right-2 p-1.5 bg-carbon-900 border border-carbon-800 text-slate-400 hover:text-nitro-red rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                      title="Remove product"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-20 h-20 object-cover bg-carbon-950 rounded-xl border border-carbon-850"
+                      className="w-16 h-16 rounded-xl object-cover bg-carbon-950 border border-carbon-800 flex-shrink-0"
                     />
-                    
-                    <div className="flex-grow flex flex-col justify-between">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h4 className="text-sm font-extrabold text-white line-clamp-1">{item.name}</h4>
-                          <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{item.scale || 'Upgrade Part'}</span>
-                        </div>
-                        <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="text-slate-500 hover:text-nitro-red p-1"
-                          title="Remove item"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+
+                    <div className="flex-grow text-left">
+                      <div className="pr-6">
+                        <h4 className="text-sm font-extrabold text-white line-clamp-1">{item.name}</h4>
+                        <p className="text-[10px] text-slate-400 capitalize">{item.scale || 'Upgrade Part'}</p>
                       </div>
 
                       <div className="flex justify-between items-center mt-2">
@@ -253,20 +235,10 @@ const CartDrawer = () => {
 
               {/* Action checkout button */}
               <button
-                onClick={handleCheckout}
-                disabled={isCheckingOut}
-                className="w-full h-12 bg-gradient-to-r from-neon-green to-neon-cyan text-carbon-950 font-black rounded-xl hover:neon-glow-green transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 disabled:opacity-75 disabled:scale-100"
+                onClick={handleCheckoutClick}
+                className="w-full h-12 bg-gradient-to-r from-neon-green to-neon-cyan text-carbon-950 font-black rounded-xl hover:neon-glow-green transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
               >
-                {isCheckingOut ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-carbon-950 border-t-transparent rounded-full animate-spin"></span>
-                    Processing Transaction...
-                  </>
-                ) : (
-                  <>
-                    <CreditCard className="w-5 h-5" /> Secure Checkout
-                  </>
-                )}
+                <CreditCard className="w-5 h-5" /> View Cart & Checkout
               </button>
             </div>
           )}

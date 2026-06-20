@@ -1,7 +1,24 @@
 import React from 'react';
 import { Facebook, Instagram, Youtube, ShieldCheck, HelpCircle } from 'lucide-react';
 
-const Footer = () => {
+const Footer = ({ setCurrentPage, setActiveCategory }) => {
+  const handleCategoryClick = (e, catId) => {
+    e.preventDefault();
+    if (setActiveCategory && setCurrentPage) {
+      setActiveCategory(catId);
+      setCurrentPage('collection');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handlePageClick = (e, pageId) => {
+    e.preventDefault();
+    if (setCurrentPage) {
+      setCurrentPage(pageId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <footer className="bg-carbon-950 text-slate-400 text-xs md:text-sm py-16 px-6 md:px-12 border-t border-carbon-850">
       <div className="max-w-7xl mx-auto space-y-12">
@@ -12,11 +29,11 @@ const Footer = () => {
           <div className="space-y-4">
             <h4 className="text-xs text-white font-extrabold uppercase tracking-widest">Shop Categories</h4>
             <ul className="space-y-2.5">
-              <li><a href="#products" className="hover:text-neon-cyan transition-colors">Pro Drifters</a></li>
-              <li><a href="#products" className="hover:text-neon-cyan transition-colors">Mini Crawlers</a></li>
-              <li><a href="#products" className="hover:text-neon-cyan transition-colors">Monster Bashers</a></li>
-              <li><a href="#products" className="hover:text-neon-cyan transition-colors">Nitro Gas Engines</a></li>
-              <li><a href="#products" className="hover:text-neon-cyan transition-colors">Parts & Upgrades</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'drift')} className="hover:text-neon-cyan transition-colors">Pro Drifters</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'crawler')} className="hover:text-neon-cyan transition-colors">Mini Crawlers</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'basher')} className="hover:text-neon-cyan transition-colors">Monster Bashers</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'nitro')} className="hover:text-neon-cyan transition-colors">Nitro Gas Engines</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'upgrades')} className="hover:text-neon-cyan transition-colors">Parts & Upgrades</a></li>
             </ul>
           </div>
 
@@ -24,11 +41,11 @@ const Footer = () => {
           <div className="space-y-4">
             <h4 className="text-xs text-white font-extrabold uppercase tracking-widest">Support & Help</h4>
             <ul className="space-y-2.5">
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Contact Support</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Track Your Order</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Warranty & Repairs</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Parts Finder Directory</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Shipping & Returns</a></li>
+              <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Contact Support</a></li>
+              <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Track Your Order</a></li>
+              <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Warranty & Repairs</a></li>
+              <li><a href="#products" onClick={(e) => handleCategoryClick(e, 'upgrades')} className="hover:text-neon-cyan transition-colors">Parts Finder Directory</a></li>
+              <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Shipping & Returns</a></li>
             </ul>
           </div>
 
@@ -36,11 +53,11 @@ const Footer = () => {
           <div className="space-y-4">
             <h4 className="text-xs text-white font-extrabold uppercase tracking-widest">About Nitro RC</h4>
             <ul className="space-y-2.5">
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Our Story</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Retail Locations</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Careers (Join Us)</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Hobbyist Blog</a></li>
-              <li><a href="#home" className="hover:text-neon-cyan transition-colors">Local Track Events</a></li>
+              <li><a href="#home" onClick={(e) => handlePageClick(e, 'home')} className="hover:text-neon-cyan transition-colors">Our Story</a></li>
+              <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Retail Locations</a></li>
+              <li><a href="#contact" onClick={(e) => handlePageClick(e, 'contact')} className="hover:text-neon-cyan transition-colors">Careers (Join Us)</a></li>
+              <li><a href="#home" onClick={(e) => handlePageClick(e, 'home')} className="hover:text-neon-cyan transition-colors">Hobbyist Blog</a></li>
+              <li><a href="#home" onClick={(e) => handlePageClick(e, 'home')} className="hover:text-neon-cyan transition-colors">Local Track Events</a></li>
             </ul>
           </div>
 
@@ -49,9 +66,9 @@ const Footer = () => {
             <h4 className="text-xs text-white font-extrabold uppercase tracking-widest">Hobby HQ Office</h4>
             <ul className="space-y-2 text-slate-400">
               <li className="font-bold text-white">Nitro RC Industries Inc.</li>
-              <li>1420 Speed Circuit Boulevard</li>
-              <li>Daytona, FL 32114</li>
-              <li className="pt-2">Phone: <a href="tel:18005557223" className="hover:text-neon-cyan">1-800-555-RACE</a></li>
+              <li>700 Apex Track Way</li>
+              <li>Indianapolis, IN 46204</li>
+              <li className="pt-2">Phone: <a href="tel:18005557223" className="hover:text-neon-cyan">1-800-555-RC-RACE</a></li>
               <li>Email: <a href="mailto:support@nitrorc.com" className="hover:text-neon-cyan">support@nitrorc.com</a></li>
             </ul>
           </div>

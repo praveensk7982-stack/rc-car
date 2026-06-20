@@ -2,21 +2,39 @@ import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { ShoppingCart, Heart, Search, Menu, X, User, ShieldCheck } from 'lucide-react';
 
-const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
+const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory, currentPage, setCurrentPage }) => {
   const { setIsCartOpen, cartCount, wishlist } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: 'Home', href: '#home', cat: 'all' },
-    { name: 'Drift Kings', href: '#products', cat: 'drift' },
-    { name: 'Crawlers', href: '#products', cat: 'crawler' },
-    { name: 'Bashers', href: '#products', cat: 'basher' },
-    { name: 'Upgrades', href: '#products', cat: 'upgrades' }
+    { name: 'Home', href: '#home', cat: 'all', page: 'home' },
+    { name: 'Drift Kings', href: '#products', cat: 'drift', page: 'collection' },
+    { name: 'Crawlers', href: '#products', cat: 'crawler', page: 'collection' },
+    { name: 'Bashers', href: '#products', cat: 'basher', page: 'collection' },
+    { name: 'Upgrades', href: '#products', cat: 'upgrades', page: 'collection' },
+    { name: 'Contact', href: '#contact', cat: 'all', page: 'contact' }
   ];
 
-  const handleNavClick = (cat) => {
-    setActiveCategory(cat);
+  const handleNavClick = (link) => {
+    if (setActiveCategory) setActiveCategory(link.cat);
+    if (setCurrentPage) setCurrentPage(link.page);
     setIsMobileMenuOpen(false);
+  };
+
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    if (setCurrentPage) setCurrentPage('home');
+    if (setActiveCategory) setActiveCategory('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCartClick = () => {
+    if (setCurrentPage) {
+      setCurrentPage('cart');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setIsCartOpen(true);
+    }
   };
 
   return (
@@ -31,7 +49,7 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
       {/* Main Glassmorphic Header */}
       <nav className="glass-panel py-4 px-6 md:px-12 flex items-center justify-between shadow-2xl">
         {/* Logo */}
-        <a href="#home" className="flex items-center gap-2 group select-none">
+        <a href="#home" onClick={handleLogoClick} className="flex items-center gap-2 group select-none">
           <span className="bg-gradient-to-r from-nitro-red to-nitro-orange p-2 rounded-lg text-white font-black tracking-tighter text-xl transform group-hover:scale-110 group-hover:rotate-3 transition-all">
             N
           </span>
@@ -51,7 +69,12 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
             type="text"
             placeholder="Search hyper buggies, mini crawlers, motors..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (setCurrentPage && currentPage !== 'collection') {
+                setCurrentPage('collection');
+              }
+            }}
             className="w-full bg-carbon-850 border border-carbon-700 hover:border-carbon-600 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan/30 text-white rounded-full py-2.5 pl-5 pr-12 text-sm outline-none transition-all duration-300 shadow-inner"
           />
           <Search className="absolute right-4 text-slate-400 group-focus-within:text-neon-cyan transition-colors cursor-pointer w-5 h-5" />
@@ -66,26 +89,42 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
         </div>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-8 font-medium text-sm">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              onClick={() => handleNavClick(link.cat)}
-              className="text-slate-300 hover:text-white hover:neon-text-cyan relative py-2 transition-all duration-200 group"
-            >
-              {link.name}
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-neon-cyan transition-all duration-300 group-hover:w-full"></span>
-            </a>
-          ))}
+        <div className="hidden md:flex items-center gap-6 font-medium text-sm">
+          {navLinks.map((link) => {
+            const isActive = currentPage === link.page;
+            return (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(link);
+                }}
+                className={`hover:text-white hover:neon-text-cyan relative py-2 transition-all duration-200 group ${
+                  isActive ? 'text-neon-cyan font-bold' : 'text-slate-300'
+                }`}
+              >
+                {link.name}
+                <span className={`absolute bottom-0 left-0 h-0.5 bg-neon-cyan transition-all duration-300 ${
+                  isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                }`}></span>
+              </a>
+            );
+          })}
         </div>
 
         {/* Action Controls */}
         <div className="flex items-center gap-4">
           {/* Wishlist Button */}
           <button 
+            onClick={() => {
+              if (setCurrentPage) {
+                setCurrentPage('collection');
+                if (setActiveCategory) setActiveCategory('all');
+              }
+            }}
             className="relative p-2 text-slate-300 hover:text-nitro-red transition-all transform hover:scale-110 active:scale-95"
-            title="Wishlist"
+            title="View Wishlist products in Catalog"
           >
             <Heart className={`w-6 h-6 ${wishlist.length > 0 ? 'fill-nitro-red text-nitro-red' : ''}`} />
             {wishlist.length > 0 && (
@@ -97,16 +136,16 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
 
           {/* Cart Button */}
           <button
-            onClick={() => setIsCartOpen(true)}
+            onClick={handleCartClick}
             className="relative p-2.5 bg-carbon-800 border border-carbon-700 hover:border-neon-green text-slate-300 hover:text-neon-green rounded-full transition-all transform hover:scale-110 active:scale-95 shadow-md flex items-center"
-            title="Open Cart"
+            title="Open Cart Page"
           >
             <ShoppingCart className="w-5 h-5" />
-            {cartCount > 0 ? (
+            {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-neon-green text-carbon-950 text-[10px] font-black rounded-full h-5 w-5 flex items-center justify-center border-2 border-carbon-900 animate-bounce">
                 {cartCount}
               </span>
-            ) : null}
+            )}
           </button>
 
           {/* User Profile */}
@@ -133,7 +172,12 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
               type="text"
               placeholder="Search RC cars..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (setCurrentPage && currentPage !== 'collection') {
+                  setCurrentPage('collection');
+                }
+              }}
               className="w-full bg-carbon-850 border border-carbon-700 text-white rounded-full py-2 pl-4 pr-10 text-sm outline-none"
             />
             <Search className="absolute right-3.5 text-slate-400 w-4 h-4" />
@@ -144,8 +188,13 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
               <a
                 key={link.name}
                 href={link.href}
-                onClick={() => handleNavClick(link.cat)}
-                className="text-slate-300 hover:text-neon-cyan py-2 border-b border-carbon-800 transition-colors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(link);
+                }}
+                className={`hover:text-neon-cyan py-2 border-b border-carbon-800 transition-colors ${
+                  currentPage === link.page ? 'text-neon-cyan font-bold' : 'text-slate-300'
+                }`}
               >
                 {link.name}
               </a>
@@ -154,7 +203,7 @@ const Navbar = ({ searchQuery, setSearchQuery, setActiveCategory }) => {
 
           <div className="flex items-center justify-between text-xs text-slate-400 border-t border-carbon-800 pt-4">
             <span className="flex items-center gap-1"><ShieldCheck className="w-4 h-4 text-neon-green" /> Official Warranty Included</span>
-            <span className="underline cursor-pointer hover:text-white">Track Order</span>
+            <span className="underline cursor-pointer hover:text-white" onClick={() => setCurrentPage('contact')}>Track Order</span>
           </div>
         </div>
       )}

@@ -1,19 +1,56 @@
 import React, { useState } from 'react';
 import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Categories from './components/Categories';
-import Products from './components/Products';
-import OfferBanner from './components/OfferBanner';
-import Reviews from './components/Reviews';
-import Brands from './components/Brands';
-import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 
+// Import Pages
+import Home from './pages/Home';
+import Collection from './pages/Collection';
+import Contact from './pages/Contact';
+import CartPage from './pages/CartPage';
+
 function App() {
+  const [currentPage, setCurrentPage] = useState('home');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'home':
+        return (
+          <Home 
+            setCurrentPage={setCurrentPage} 
+            setActiveCategory={setActiveCategory} 
+          />
+        );
+      case 'collection':
+        return (
+          <Collection 
+            activeCategory={activeCategory} 
+            setActiveCategory={setActiveCategory} 
+            searchQuery={searchQuery} 
+            setSearchQuery={setSearchQuery} 
+          />
+        );
+      case 'contact':
+        return <Contact />;
+      case 'cart':
+        return (
+          <CartPage 
+            setCurrentPage={setCurrentPage} 
+            setActiveCategory={setActiveCategory} 
+          />
+        );
+      default:
+        return (
+          <Home 
+            setCurrentPage={setCurrentPage} 
+            setActiveCategory={setActiveCategory} 
+          />
+        );
+    }
+  };
 
   return (
     <CartProvider>
@@ -23,37 +60,23 @@ function App() {
           searchQuery={searchQuery} 
           setSearchQuery={setSearchQuery} 
           setActiveCategory={setActiveCategory}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
         />
         
-        {/* Main Content */}
+        {/* Main Dynamic Page Content */}
         <main className="flex-grow">
-          <Hero />
-          
-          <Categories 
-            activeCategory={activeCategory} 
-            setActiveCategory={setActiveCategory} 
-          />
-          
-          <Products 
-            searchQuery={searchQuery} 
-            activeCategory={activeCategory} 
-            setActiveCategory={setActiveCategory}
-            setSearchQuery={setSearchQuery}
-          />
-          
-          <OfferBanner />
-          
-          <Reviews />
-          
-          <Brands />
-          <Newsletter />
+          {renderPage()}
         </main>
         
         {/* Footer */}
-        <Footer />
+        <Footer 
+          setCurrentPage={setCurrentPage} 
+          setActiveCategory={setActiveCategory} 
+        />
 
         {/* Global Cart Slide Drawer */}
-        <CartDrawer />
+        <CartDrawer setCurrentPage={setCurrentPage} />
       </div>
     </CartProvider>
   );
