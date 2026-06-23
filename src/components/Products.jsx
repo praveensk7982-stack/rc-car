@@ -106,7 +106,10 @@ const Products = ({ searchQuery, activeCategory, setActiveCategory }) => {
 
                   {/* Wishlist Button */}
                   <button
-                    onClick={() => toggleWishlist(product.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleWishlist(product.id);
+                    }}
                     className="absolute top-4 right-4 z-10 p-2 bg-carbon-950/80 backdrop-blur-md border border-white/5 text-slate-400 hover:text-nitro-red rounded-full transition-all hover:scale-110 shadow-md"
                     title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
                   >
@@ -215,13 +218,10 @@ const Products = ({ searchQuery, activeCategory, setActiveCategory }) => {
               We couldn't find matches for "{searchQuery}". Try selecting another category or search terms.
             </p>
             <button
-              onClick={() => {
-                setActiveCategory('all');
-                setSearchQuery('');
-              }}
+              onClick={() => setActiveCategory('all')}
               className="px-5 py-2.5 bg-carbon-900 hover:bg-carbon-800 border border-carbon-700 text-white text-sm font-bold rounded-xl transition-colors"
             >
-              Clear All Search Queries
+              Clear Category Filter
             </button>
           </div>
         )}

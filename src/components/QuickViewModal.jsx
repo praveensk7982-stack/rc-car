@@ -3,12 +3,12 @@ import { useCart } from '../context/CartContext';
 import { X, ShoppingCart, Heart, Star, ShieldCheck, Truck } from 'lucide-react';
 
 const QuickViewModal = ({ product, onClose }) => {
-  const { addToCart, wishlist, toggleWishlist } = useCart();
+  const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const [quantity, setQuantity] = useState(1);
 
   if (!product) return null;
 
-  const isWishlisted = wishlist.includes(product.id);
+  const isWishlisted = isInWishlist(product.id);
   const discount = product.originalPrice > product.price 
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;

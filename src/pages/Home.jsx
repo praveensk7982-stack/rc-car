@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Zap, Flame, ShieldAlert } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Zap, Flame } from 'lucide-react';
 
-const Home = ({ setCurrentPage, setActiveCategory }) => {
+const Home = () => {
+  const navigate = useNavigate();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [particles, setParticles] = useState([]);
 
@@ -33,8 +35,7 @@ const Home = ({ setCurrentPage, setActiveCategory }) => {
   }, []);
 
   const handleExploreClick = () => {
-    if (setActiveCategory) setActiveCategory('all');
-    if (setCurrentPage) setCurrentPage('collection');
+    navigate('/collection');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

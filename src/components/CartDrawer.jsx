@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { X, Trash2, ShoppingBag, CreditCard, Sparkles, CheckCircle } from 'lucide-react';
+import { X, Trash2, ShoppingBag, CreditCard, Sparkles } from 'lucide-react';
 
-const CartDrawer = ({ setCurrentPage }) => {
+const CartDrawer = () => {
+  const navigate = useNavigate();
   const {
     cartItems,
     isCartOpen,
@@ -17,7 +19,6 @@ const CartDrawer = ({ setCurrentPage }) => {
   const [discountPercent, setDiscountPercent] = useState(0);
   const [appliedPromo, setAppliedPromo] = useState('');
   const [promoError, setPromoError] = useState('');
-  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
 
   if (!isCartOpen) return null;
 
@@ -46,10 +47,8 @@ const CartDrawer = ({ setCurrentPage }) => {
 
   const handleCheckoutClick = () => {
     setIsCartOpen(false);
-    if (setCurrentPage) {
-      setCurrentPage('cart');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    navigate('/cart');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -85,7 +84,7 @@ const CartDrawer = ({ setCurrentPage }) => {
           <div className="flex-grow p-6 overflow-y-auto space-y-6">
             
             {/* Free Shipping Meter */}
-            {cartItems.length > 0 && !checkoutSuccess && (
+            {cartItems.length > 0 && (
               <div className="bg-carbon-950 p-4 rounded-2xl border border-carbon-800 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold">
                   {isFreeShipping ? (
@@ -178,7 +177,7 @@ const CartDrawer = ({ setCurrentPage }) => {
           </div>
 
           {/* Drawer Footer controls */}
-          {cartItems.length > 0 && !checkoutSuccess && (
+          {cartItems.length > 0 && (
             <div className="p-6 border-t border-carbon-800 bg-carbon-950 space-y-4">
               
               {/* Promo Coupon Form */}

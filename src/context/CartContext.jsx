@@ -2,24 +2,37 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext();
 
+const CART_KEY = 'rc_cart';
+const WISHLIST_KEY = 'rc_wishlist';
+
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
-    // Load initial cart items from localStorage if available
     try {
-      const savedCart = localStorage.getItem('rc_cart');
+      const savedCart = localStorage.getItem(CART_KEY);
       return savedCart ? JSON.parse(savedCart) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
-  
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [wishlist, setWishlist] = useState([]);
 
-  // Save cart to localStorage whenever it changes
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = localStorage.getItem(WISHLIST_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
   useEffect(() => {
-    localStorage.setItem('rc_cart', JSON.stringify(cartItems));
+    localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
   }, [cartItems]);
+
+  useEffect(() => {
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+  }, [wishlist]);
 
   const addToCart = (product, qty = 1) => {
     setCartItems((prevItems) => {
@@ -33,7 +46,6 @@ export const CartProvider = ({ children }) => {
       }
       return [...prevItems, { ...product, quantity: qty }];
     });
-    // Auto open cart drawer when adding item
     setIsCartOpen(true);
   };
 
@@ -57,6 +69,14 @@ export const CartProvider = ({ children }) => {
     setCartItems([]);
   };
 
+  const addToWishlist = (productId) => {
+    setWishlist((prev) => (prev.includes(productId) ? prev : [...prev, productId]));
+  };
+
+  const removeFromWishlist = (productId) => {
+    setWishlist((prev) => prev.filter((id) => id !== productId));
+  };
+
   const toggleWishlist = (productId) => {
     setWishlist((prev) =>
       prev.includes(productId)
@@ -65,8 +85,16 @@ export const CartProvider = ({ children }) => {
     );
   };
 
+  const moveToCartFromWishlist = (product, qty = 1) => {
+    addToCart(product, qty);
+    removeFromWishlist(product.id);
+  };
+
+  const isInWishlist = (productId) => wishlist.includes(productId);
+
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
   const cartTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+  const wishlistCount = wishlist.length;
 
   return (
     <CartContext.Provider
@@ -79,9 +107,14 @@ export const CartProvider = ({ children }) => {
         updateQuantity,
         clearCart,
         wishlist,
+        addToWishlist,
+        removeFromWishlist,
         toggleWishlist,
+        moveToCartFromWishlist,
+        isInWishlist,
         cartCount,
         cartTotal,
+        wishlistCount,
       }}
     >
       {children}

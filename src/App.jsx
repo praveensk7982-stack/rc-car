@@ -1,86 +1,113 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
+import { AdminAuthProvider } from './context/AdminAuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import ProtectedRoute from './routes/ProtectedRoute';
+import AdminLayout from './components/admin/AdminLayout';
 
-// Import Pages
 import Home from './pages/Home';
 import Collection from './pages/Collection';
 import Contact from './pages/Contact';
 import CartPage from './pages/CartPage';
+import WishlistPage from './pages/WishlistPage';
+import CustomBuild from './pages/CustomBuild';
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminProducts from './pages/admin/AdminProducts';
+import AdminOrders from './pages/admin/AdminOrders';
+import AdminCustomers from './pages/admin/AdminCustomers';
+import AdminReviews from './pages/admin/AdminReviews';
 
-function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return (
-          <Home 
-            setCurrentPage={setCurrentPage} 
-            setActiveCategory={setActiveCategory} 
-          />
-        );
-      case 'collection':
-        return (
-          <Collection 
-            activeCategory={activeCategory} 
-            setActiveCategory={setActiveCategory} 
-            searchQuery={searchQuery} 
-            setSearchQuery={setSearchQuery} 
-          />
-        );
-      case 'contact':
-        return <Contact />;
-      case 'cart':
-        return (
-          <CartPage 
-            setCurrentPage={setCurrentPage} 
-            setActiveCategory={setActiveCategory} 
-          />
-        );
-      default:
-        return (
-          <Home 
-            setCurrentPage={setCurrentPage} 
-            setActiveCategory={setActiveCategory} 
-          />
-        );
-    }
-  };
+const ShopLayout = ({ children }) => {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   return (
-    <CartProvider>
-      <div className="min-h-screen bg-carbon-950 text-slate-100 flex flex-col justify-between">
-        {/* Navigation Bar */}
-        <Navbar 
-          searchQuery={searchQuery} 
-          setSearchQuery={setSearchQuery} 
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-        />
-        
-        {/* Main Dynamic Page Content */}
-        <main className="flex-grow">
-          {renderPage()}
-        </main>
-        
-        {/* Footer (Hidden on Home Page for full-screen immersion) */}
-        {currentPage !== 'home' && (
-          <Footer 
-            setCurrentPage={setCurrentPage} 
-            setActiveCategory={setActiveCategory} 
-          />
-        )}
+    <div className="min-h-screen bg-carbon-950 text-slate-100 flex flex-col justify-between">
+      <Navbar />
+      <main className="flex-grow">{children}</main>
+      {!isHome && <Footer />}
+      <CartDrawer />
+    </div>
+  );
+};
 
-        {/* Global Cart Slide Drawer */}
-        <CartDrawer setCurrentPage={setCurrentPage} />
-      </div>
+function App() {
+  return (
+    <CartProvider>
+      <AdminAuthProvider>
+        <Routes>
+          {/* Admin routes */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<AdminDashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="reviews" element={<AdminReviews />} />
+          </Route>
+
+          {/* Shop routes */}
+          <Route
+            path="/"
+            element={
+              <ShopLayout>
+                <Home />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/collection"
+            element={
+              <ShopLayout>
+                <Collection />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/wishlist"
+            element={
+              <ShopLayout>
+                <WishlistPage />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/custom-build"
+            element={
+              <ShopLayout>
+                <CustomBuild />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/cart"
+            element={
+              <ShopLayout>
+                <CartPage />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <ShopLayout>
+                <Contact />
+              </ShopLayout>
+            }
+          />
+        </Routes>
+      </AdminAuthProvider>
     </CartProvider>
   );
 }
