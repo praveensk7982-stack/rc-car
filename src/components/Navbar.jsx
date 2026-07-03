@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { ShoppingCart, Heart, Search, Menu, X, User, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { ShoppingCart, Heart, Search, Menu, X, User, ShieldCheck, LogOut } from 'lucide-react';
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { cartCount, wishlistCount } = useCart();
+  const { user, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
 
   const searchQuery = searchParams.get('q') || '';
   const activeCategory = searchParams.get('category') || 'all';
@@ -158,9 +161,70 @@ const Navbar = () => {
             <ShieldCheck className="w-6 h-6" />
           </Link>
 
-          <button className="hidden sm:flex p-2 text-slate-300 hover:text-neon-cyan transition-all transform hover:scale-110">
-            <User className="w-6 h-6" />
-          </button>
+          <div className="relative hidden sm:block">
+            <button
+              onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+              className="flex items-center gap-2 p-2 text-slate-300 hover:text-neon-cyan transition-all transform hover:scale-110 outline-none"
+              title="User Account"
+            >
+              <User className="w-6 h-6" />
+              {user && (
+                <span className="text-xs font-bold text-slate-200 max-w-[100px] truncate">
+                  {user.user_metadata?.name || 'Racer'}
+                </span>
+              )}
+            </button>
+            {isUserDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-carbon-900 border border-carbon-800 shadow-2xl p-2 flex flex-col gap-1 z-50 animate-fade-in text-left">
+                {user ? (
+                  <>
+                    <div className="px-4 py-2 border-b border-carbon-800 mb-1">
+                      <p className="text-[10px] text-slate-500 font-bold uppercase">Logged in as</p>
+                      <p className="text-xs font-black text-white truncate">
+                        {user.user_metadata?.name || 'Racer'}
+                      </p>
+                    </div>
+                    <Link
+                      to="/profile"
+                      onClick={() => setIsUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-carbon-850 transition-all"
+                    >
+                      <User className="w-4 h-4 text-neon-cyan" />
+                      Profile
+                    </Link>
+                    <button
+                      onClick={async () => {
+                        setIsUserDropdownOpen(false);
+                        await logout();
+                        navigate('/');
+                      }}
+                      className="flex items-center gap-2 w-full px-4 py-2.5 rounded-xl text-xs font-bold text-nitro-red hover:bg-nitro-red/10 transition-all text-left"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Log Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setIsUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-carbon-850 transition-all"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      to="/signup"
+                      onClick={() => setIsUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-neon-cyan to-neon-blue text-carbon-950 hover:opacity-90 transition-all text-center justify-center"
+                    >
+                      Sign Up
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -205,6 +269,46 @@ const Navbar = () => {
             >
               <Heart className="w-4 h-4" /> Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
             </button>
+
+            {user ? (
+              <div className="border-t border-carbon-800 pt-3 mt-1 flex flex-col gap-2">
+                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Driver Account</span>
+                <Link
+                  to="/profile"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-left text-slate-300 hover:text-white py-2 text-sm font-bold flex items-center gap-2"
+                >
+                  <User className="w-4 h-4 text-neon-cyan" /> Profile ({user.user_metadata?.name || 'Racer'})
+                </Link>
+                <button
+                  onClick={async () => {
+                    setIsMobileMenuOpen(false);
+                    await logout();
+                    navigate('/');
+                  }}
+                  className="text-left text-nitro-red hover:bg-nitro-red/10 py-2 border-b border-carbon-800 transition-colors text-sm font-bold flex items-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" /> Log Out
+                </button>
+              </div>
+            ) : (
+              <div className="border-t border-carbon-800 pt-4 mt-2 flex flex-col gap-2.5">
+                <Link
+                  to="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full py-3 bg-carbon-800 hover:bg-carbon-700 text-white rounded-xl text-center text-sm font-bold transition-all"
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/signup"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full py-3 bg-carbon-800 hover:bg-carbon-700 text-white rounded-xl text-center text-sm font-bold transition-all"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between text-xs text-slate-400 border-t border-carbon-800 pt-4">

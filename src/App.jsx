@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { supabase } from './supabaseClient';
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
+import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -14,6 +16,9 @@ import Contact from './pages/Contact';
 import CartPage from './pages/CartPage';
 import WishlistPage from './pages/WishlistPage';
 import CustomBuild from './pages/CustomBuild';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Profile from './pages/Profile';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProducts from './pages/admin/AdminProducts';
@@ -36,10 +41,22 @@ const ShopLayout = ({ children }) => {
 };
 
 function App() {
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const { data, error } = await supabase.from('products').select('*');
+      console.log('Supabase products data:', data);
+      if (error) {
+        console.error('Supabase products error:', error);
+      }
+    };
+    fetchProducts();
+  }, []);
+
   return (
-    <CartProvider>
-      <AdminAuthProvider>
-        <Routes>
+    <AuthProvider>
+      <CartProvider>
+        <AdminAuthProvider>
+          <Routes>
           {/* Admin routes */}
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route
@@ -77,9 +94,11 @@ function App() {
           <Route
             path="/wishlist"
             element={
-              <ShopLayout>
-                <WishlistPage />
-              </ShopLayout>
+              <ProtectedRoute>
+                <ShopLayout>
+                  <WishlistPage />
+                </ShopLayout>
+              </ProtectedRoute>
             }
           />
           <Route
@@ -93,9 +112,11 @@ function App() {
           <Route
             path="/cart"
             element={
-              <ShopLayout>
-                <CartPage />
-              </ShopLayout>
+              <ProtectedRoute>
+                <ShopLayout>
+                  <CartPage />
+                </ShopLayout>
+              </ProtectedRoute>
             }
           />
           <Route
@@ -106,10 +127,37 @@ function App() {
               </ShopLayout>
             }
           />
+          <Route
+            path="/login"
+            element={
+              <ShopLayout>
+                <Login />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <ShopLayout>
+                <Signup />
+              </ShopLayout>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ShopLayout>
+                  <Profile />
+                </ShopLayout>
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </AdminAuthProvider>
     </CartProvider>
-  );
+  </AuthProvider>
+);
 }
 
 export default App;
